@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOSS Universe — نظام العمولات</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;900&display=swap');
+
+:root{
+  --bg:#0e0d0c;
+  --surface:#1a1815;
+  --surface-2:#221f1b;
+  --text:#f2ede4;
+  --text-dim:#9c948a;
+  --gold:#c9a24b;
+  --gold-bright:#e4c376;
+  --line:#34302a;
+  --danger:#b5533c;
+  --danger-bright:#d6816c;
+  --ok:#7a9a6b;
+  --ok-bright:#9dc28a;
+  --amber:#c99a4b;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{ background:var(--bg); color:var(--text); font-family:'Tajawal', sans-serif; min-height:100vh; font-size:15px; line-height:1.6; }
+.num{ font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
+::selection{ background:var(--gold); color:#1a1815; }
+input, select, textarea, button{ font-family:inherit; font-size:inherit; color:inherit; }
+input, select, textarea{
+  background:var(--surface-2); border:1px solid var(--line); border-radius:6px;
+  padding:10px 12px; width:100%; outline:none; transition:border-color .15s;
+}
+textarea{ resize:vertical; min-height:80px; }
+input:focus, select:focus, textarea:focus{ border-color:var(--gold); }
+label{ display:block; font-size:12.5px; color:var(--text-dim); margin-bottom:6px; }
+.field{ margin-bottom:14px; }
+button{ cursor:pointer; border:none; border-radius:6px; }
+.btn{ padding:11px 18px; font-weight:700; font-size:14px; transition: transform .1s, opacity .15s; }
+.btn:active{ transform: scale(.97); }
+.btn-gold{ background:var(--gold); color:#1a1508; }
+.btn-gold:hover{ background:var(--gold-bright); }
+.btn-ghost{ background:transparent; color:var(--text-dim); border:1px solid var(--line); }
+.btn-ghost:hover{ color:var(--text); border-color:var(--text-dim); }
+.btn-danger{ background:transparent; color:var(--danger-bright); border:1px solid var(--danger); font-weight:500; padding:6px 12px; font-size:13px; }
+.btn-danger:hover{ background:var(--danger); color:#fff; }
+.btn-ok{ background:transparent; color:var(--ok-bright); border:1px solid var(--ok); font-weight:700; padding:6px 12px; font-size:13px; }
+.btn-ok:hover{ background:var(--ok); color:#0e0d0c; }
+.btn-sm{ padding:7px 12px; font-size:13px; }
+.file-btn{ display:inline-block; }
+.file-btn input[type=file]{ display:none; }
+.file-btn-label{
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  border:1px dashed var(--line); border-radius:6px; padding:10px 12px; text-align:center;
+  color:var(--text-dim); font-size:13px; cursor:pointer; transition:border-color .15s;
+}
+.file-btn-label:hover{ border-color:var(--gold); color:var(--gold-bright); }
+.file-btn-label.has-file{ border-style:solid; border-color:var(--ok); color:var(--ok-bright); }
+
+#app{ min-height:100vh; }
+.center-screen{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+.brand{ font-family:'Amiri', serif; letter-spacing:1px; }
+.brand-mark{ font-size:30px; font-weight:700; color:var(--text); }
+.brand-sub{ font-size:12px; color:var(--gold); letter-spacing:3px; text-transform:uppercase; margin-top:2px; }
+
+.auth-card{ width:100%; max-width:420px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:32px 28px; position:relative; }
+.auth-card::before{ content:""; position:absolute; top:0; right:0; left:0; height:3px; background:linear-gradient(90deg, transparent, var(--gold), transparent); border-radius:10px 10px 0 0; }
+.auth-head{ text-align:center; margin-bottom:26px; }
+.auth-tabs{ display:flex; gap:8px; margin-bottom:22px; background:var(--surface-2); padding:4px; border-radius:8px; }
+.auth-tab{ flex:1; padding:9px; text-align:center; border-radius:6px; font-size:13.5px; font-weight:700; color:var(--text-dim); background:transparent; }
+.auth-tab.active{ background:var(--gold); color:#1a1508; }
+.role-choice{ display:flex; gap:10px; margin-bottom:14px; }
+.role-opt{ flex:1; border:1px solid var(--line); border-radius:6px; padding:10px; text-align:center; font-size:13px; color:var(--text-dim); background:var(--surface-2); }
+.role-opt.active{ border-color:var(--gold); color:var(--gold-bright); }
+.err-box{ background:rgba(181,83,60,.12); border:1px solid var(--danger); color:var(--danger-bright); padding:10px 12px; border-radius:6px; font-size:13px; margin-bottom:14px; }
+.hint{ font-size:12px; color:var(--text-dim); margin-top:14px; text-align:center; }
+
+.topbar{ display:flex; align-items:center; justify-content:space-between; padding:16px 26px; border-bottom:1px solid var(--line); background:var(--surface); flex-wrap:wrap; gap:10px; }
+.topbar-right{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.role-badge{ font-size:11.5px; padding:4px 10px; border-radius:20px; border:1px solid var(--gold); color:var(--gold-bright); font-weight:700; white-space:nowrap; }
+.tabnav{ display:flex; gap:6px; padding:0 26px; background:var(--surface); border-bottom:1px solid var(--line); overflow-x:auto; }
+.tab-btn{ padding:13px 16px; background:transparent; color:var(--text-dim); font-weight:700; font-size:13.5px; border-bottom:2px solid transparent; white-space:nowrap; }
+.tab-btn.active{ color:var(--gold-bright); border-bottom-color:var(--gold); }
+.container{ max-width:1080px; margin:0 auto; padding:28px 20px 60px; }
+
+.section-title{ font-family:'Amiri', serif; font-size:20px; color:var(--text); margin:34px 0 14px; display:flex; align-items:center; gap:10px; }
+.section-title::after{ content:""; flex:1; height:1px; background:var(--line); }
+.section-title:first-child{ margin-top:0; }
+
+.stat-row{ display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:18px; margin-top:16px; }
+.ticket{ position:relative; background:var(--surface); border:1px solid var(--line); border-top:none; padding:22px 18px 18px; border-radius:0 0 8px 8px; }
+.ticket::before{ content:""; position:absolute; top:-9px; left:0; right:0; height:9px;
+  background: linear-gradient(135deg, var(--surface) 9px, transparent 0) 0 0, linear-gradient(-135deg, var(--surface) 9px, transparent 0) 0 0;
+  background-size:18px 18px; background-repeat:repeat-x; }
+.ticket-label{ font-size:12px; color:var(--text-dim); margin-bottom:8px; }
+.ticket-value{ font-family:'Amiri', serif; font-size:26px; color:var(--gold-bright); }
+.ticket-value small{ font-size:13px; color:var(--text-dim); font-family:'Tajawal'; }
+
+.panel{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:22px; margin-top:16px; }
+.panel-title{ font-weight:700; margin-bottom:16px; font-size:15px; }
+.form-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:14px; align-items:end; }
+
+table{ width:100%; border-collapse:collapse; margin-top:4px; }
+th, td{ text-align:right; padding:11px 10px; border-bottom:1px solid var(--line); font-size:13.5px; }
+th{ color:var(--text-dim); font-weight:500; font-size:12px; }
+tr:last-child td{ border-bottom:none; }
+td.gold{ color:var(--gold-bright); font-weight:700; }
+.empty-row{ text-align:center; padding:30px; color:var(--text-dim); font-size:13.5px; }
+.rate-input{ width:70px; display:inline-block; padding:6px 8px; text-align:center; }
+.pill{ display:inline-block; padding:2px 9px; border-radius:20px; font-size:11.5px; background:var(--surface-2); color:var(--text-dim); white-space:nowrap; }
+.pill-pending{ border:1px solid var(--amber); color:var(--amber); }
+.pill-approved{ border:1px solid var(--ok); color:var(--ok-bright); }
+.pill-rejected{ border:1px solid var(--danger); color:var(--danger-bright); }
+.row-actions{ display:flex; gap:6px; flex-wrap:wrap; }
+
+/* leaderboard */
+.lb-row{ display:flex; align-items:center; gap:14px; padding:12px 10px; border-bottom:1px solid var(--line); }
+.lb-row:last-child{ border-bottom:none; }
+.lb-rank{ width:30px; text-align:center; font-family:'Amiri', serif; font-size:18px; color:var(--gold-bright); }
+.lb-name{ flex:1; font-weight:500; }
+.lb-name.me{ color:var(--gold-bright); font-weight:700; }
+.lb-amount{ font-weight:700; color:var(--gold-bright); }
+
+/* proof modal */
+.modal-overlay{ position:fixed; inset:0; background:rgba(0,0,0,.75); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px; }
+.modal-box{ background:var(--surface); border:1px solid var(--line); border-radius:10px; max-width:560px; width:100%; max-height:88vh; overflow-y:auto; padding:22px; }
+.modal-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.modal-img{ width:100%; border-radius:8px; margin-bottom:12px; border:1px solid var(--line); }
+.modal-img-label{ font-size:12px; color:var(--text-dim); margin-bottom:6px; }
+
+/* knowledge */
+.kb-card{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:20px 22px; margin-bottom:14px; }
+.kb-title{ font-family:'Amiri', serif; font-size:18px; color:var(--gold-bright); margin-bottom:8px; }
+.kb-body{ color:var(--text); white-space:pre-wrap; font-size:14px; }
+.kb-actions{ display:flex; gap:8px; margin-top:12px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const ADMIN_CODE = "DOSS-2026";
+const DEFAULT_RATE = 10;
+
+const DEFAULT_KNOWLEDGE = [
+  { id:'k1', title:'طريقة تسجيل عملية بيع', body:
+`1. افتح تبويب "لوحة التحكم".
+2. عبّي الفورم: اسم المنتج، المبلغ، التاريخ، وملاحظة إذا بدك.
+3. لازم ترفق صورة الطلب أو سكرين شات محادثتك مع الزبون (أي وحدة منهم عالأقل) — بدون واحدة منهم ما رح تقدر تسجل البيع.
+4. بعد الإرسال، البيع بيصير بحالة "قيد المراجعة" لحد ما الأدمن يشوف الإثبات ويأكده.
+5. بعد التأكيد، البيع بينحسب ضمن مبيعاتك وعمولتك ولوحة الصدارة.` },
+  { id:'k2', title:'سياسة الإثبات والمراجعة', body:
+`لأي عملية بيع لازم إثبات واحد عالأقل:
+• صورة الطلب / الفاتورة، أو
+• سكرين شات من محادثتك مع الزبون بتأكد فيها البيع.
+
+هاد مش شك فيك — هاد بس عشان كل واحد إله سجل واضح ومحمي، وما حدا يقدر يشتكي أو يصير لخبطة بعدين. الأدمن بيراجع كل عملية وبيأكدها أو يرفضها مع سبب واضح.` },
+  { id:'k3', title:'نظام العمولة', body:
+`كل موظف إله نسبة عمولة محددة (افتراضياً 10%) محسوبة من قيمة كل عملية بيع مؤكدة.
+الأدمن يقدر يعدل نسبتك من صفحة "الموظفين" إذا تغيرت الاتفاقية معك.
+العمولة بتنحسب أوتوماتيك وقت ما الأدمن يأكد البيع.` },
+  { id:'k4', title:'الحوافز ولوحة الصدارة', body:
+`في لوحة صدارة شهرية بترتب الموظفين حسب مجموع مبيعاتهم المؤكدة خلال الشهر الحالي.
+اللوحة بتتصفر أوتوماتيك أول كل شهر، وبتعتمد بس على العمليات المؤكدة (مش قيد المراجعة أو المرفوضة).
+حاول تكون من أول 3 كل شهر 🥇🥈🥉` }
+];
+
+let state = {
+  view: 'login',
+  authRole: 'employee',
+  currentUser: null,
+  accounts: {},
+  sales: [],
+  knowledge: [],
+  error: '',
+  adminFilter: 'all',
+  tab: 'dashboard',
+  loading: true,
+  modalProof: null,
+  proofCache: {},
+  kbEditing: null,
+};
+
+async function loadData(){
+  try{ const r = await window.storage.get('accounts', true).catch(()=>null); state.accounts = r ? JSON.parse(r.value) : {}; }catch(e){ state.accounts = {}; }
+  try{ const r = await window.storage.get('sales', true).catch(()=>null); state.sales = r ? JSON.parse(r.value) : []; }catch(e){ state.sales = []; }
+  try{
+    const r = await window.storage.get('knowledge', true).catch(()=>null);
+    if(r){ state.knowledge = JSON.parse(r.value); }
+    else{ state.knowledge = DEFAULT_KNOWLEDGE; await window.storage.set('knowledge', JSON.stringify(state.knowledge), true); }
+  }catch(e){ state.knowledge = DEFAULT_KNOWLEDGE; }
+  state.loading = false;
+  render();
+}
+async function saveAccounts(){ await window.storage.set('accounts', JSON.stringify(state.accounts), true); }
+async function saveSales(){ await window.storage.set('sales', JSON.stringify(state.sales), true); }
+async function saveKnowledge(){ await window.storage.set('knowledge', JSON.stringify(state.knowledge), true); }
+
+function fmt(n){ return Number(n||0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function monthKeyOf(dateStr){ return (dateStr||'').slice(0,7); }
+function currentMonthKey(){ return todayStr().slice(0,7); }
+function uid(){ return 's_' + Date.now() + '_' + Math.random().toString(36).slice(2,7); }
+
+function compressImage(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const maxDim = 900;
+        let w = img.width, h = img.height;
+        if(w > maxDim && w >= h){ h = Math.round(h * maxDim / w); w = maxDim; }
+        else if(h > maxDim){ w = Math.round(w * maxDim / h); h = maxDim; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.6));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ---------- Auth ----------
+async function handleSignup(e){
+  e.preventDefault();
+  const f = e.target;
+  const name = f.name.value.trim();
+  const username = f.username.value.trim().toLowerCase();
+  const password = f.password.value;
+  const role = state.authRole;
+  const code = f.admincode ? f.admincode.value.trim() : '';
+  if(!name || !username || !password){ state.error = 'الرجاء تعبئة كل الحقول'; render(); return; }
+  if(state.accounts[username]){ state.error = 'اسم المستخدم موجود مسبقاً، اختر اسم ثاني'; render(); return; }
+  if(role === 'admin' && code !== ADMIN_CODE){ state.error = 'كود الأدمن غير صحيح'; render(); return; }
+  state.accounts[username] = { username, name, password, role, rate: role==='admin'?0:DEFAULT_RATE, createdAt: Date.now() };
+  await saveAccounts();
+  state.currentUser = state.accounts[username];
+  state.error = ''; state.view = 'app'; state.tab='dashboard';
+  render();
+}
+async function handleLogin(e){
+  e.preventDefault();
+  const f = e.target;
+  const username = f.username.value.trim().toLowerCase();
+  const password = f.password.value;
+  const acc = state.accounts[username];
+  if(!acc || acc.password !== password){ state.error = 'اسم المستخدم أو كلمة المرور غير صحيحة'; render(); return; }
+  state.currentUser = acc; state.error = ''; state.view = 'app'; state.tab='dashboard';
+  render();
+}
+function logout(){ state.currentUser = null; state.view = 'login'; state.error=''; render(); }
+
+// ---------- Sales ----------
+async function addSaleEmployee(e){
+  e.preventDefault();
+  const f = e.target;
+  const product = f.product.value.trim();
+  const amount = parseFloat(f.amount.value);
+  const date = f.date.value || todayStr();
+  const note = f.note.value.trim();
+  const orderFile = f.orderPhoto.files[0];
+  const chatFile = f.chatShot.files[0];
+
+  if(!product || !amount || amount <= 0){ alert('تأكد من اسم المنتج والمبلغ'); return; }
+  if(!orderFile && !chatFile){ alert('لازم ترفق صورة الطلب أو سكرين شات المحادثة قبل ما تسجل البيع'); return; }
+
+  const submitBtn = f.querySelector('button[type=submit]');
+  submitBtn.disabled = true; submitBtn.textContent = 'جارِ الإرسال...';
+
+  const images = [];
+  const proofTypes = [];
+  try{
+    if(orderFile){ images.push({type:'order', dataUrl: await compressImage(orderFile)}); proofTypes.push('order'); }
+    if(chatFile){ images.push({type:'chat', dataUrl: await compressImage(chatFile)}); proofTypes.push('chat'); }
+  }catch(err){ alert('صار خطأ برفع الصورة، حاول مرة ثانية'); submitBtn.disabled=false; submitBtn.textContent='إرسال للمراجعة'; return; }
+
+  const acc = state.accounts[state.currentUser.username];
+  const rate = acc.rate || 0;
+  const commission = +(amount * rate / 100).toFixed(3);
+  const id = uid();
+
+  await window.storage.set('proof:'+id, JSON.stringify({images}), true);
+  state.sales.push({
+    id, username: acc.username, employeeName: acc.name, product, amount, rate, commission,
+    date, note, status:'pending', proofTypes, reviewNote:'', enteredBy: acc.username, createdAt: Date.now()
+  });
+  await saveSales();
+  f.reset(); f.date.value = todayStr();
+  document.querySelectorAll('.file-btn-label').forEach(l=>{ l.classList.remove('has-file'); });
+  submitBtn.disabled = false; submitBtn.textContent = 'إرسال للمراجعة';
+  render();
+}
+
+async function addSaleAdmin(e){
+  e.preventDefault();
+  const f = e.target;
+  const forUser = f.foruser.value;
+  const product = f.product.value.trim();
+  const amount = parseFloat(f.amount.value);
+  const date = f.date.value || todayStr();
+  const note = f.note.value.trim();
+  if(!forUser || !product || !amount || amount<=0){ alert('تأكد من الحقول'); return; }
+  const acc = state.accounts[forUser];
+  const rate = acc ? (acc.rate||0) : DEFAULT_RATE;
+  const commission = +(amount * rate / 100).toFixed(3);
+  state.sales.push({
+    id: uid(), username: forUser, employeeName: acc?acc.name:forUser, product, amount, rate, commission,
+    date, note, status:'approved', proofTypes:[], reviewNote:'أدخلها الأدمن مباشرة', enteredBy: state.currentUser.username, createdAt: Date.now()
+  });
+  await saveSales();
+  f.reset(); f.date.value = todayStr();
+  render();
+}
+
+async function deleteSale(id){
+  if(!confirm('حذف عملية البيع هاي نهائياً؟')) return;
+  state.sales = state.sales.filter(s => s.id !== id);
+  await saveSales();
+  try{ await window.storage.delete('proof:'+id, true); }catch(e){}
+  render();
+}
+async function approveSale(id){
+  const s = state.sales.find(x=>x.id===id); if(!s) return;
+  s.status='approved'; s.reviewNote='';
+  await saveSales(); render();
+}
+async function rejectSale(id){
+  const reason = prompt('سبب الرفض (اختياري):') || '';
+  const s = state.sales.find(x=>x.id===id); if(!s) return;
+  s.status='rejected'; s.reviewNote=reason;
+  await saveSales(); render();
+}
+async function updateRate(username, val){
+  const rate = parseFloat(val);
+  if(isNaN(rate) || rate < 0) return;
+  state.accounts[username].rate = rate;
+  await saveAccounts(); render();
+}
+
+async function openProof(id){
+  if(!state.proofCache[id]){
+    try{
+      const r = await window.storage.get('proof:'+id, true);
+      state.proofCache[id] = r ? JSON.parse(r.value).images : [];
+    }catch(e){ state.proofCache[id] = []; }
+  }
+  state.modalProof = id;
+  render();
+}
+function closeModal(){ state.modalProof = null; render(); }
+
+// ---------- Knowledge ----------
+function startAddKb(){ state.kbEditing = {id:null, title:'', body:''}; render(); }
+function startEditKb(id){ const k = state.knowledge.find(x=>x.id===id); state.kbEditing = {...k}; render(); }
+function cancelKbEdit(){ state.kbEditing = null; render(); }
+async function saveKb(e){
+  e.preventDefault();
+  const f = e.target;
+  const title = f.title.value.trim();
+  const body = f.body.value.trim();
+  if(!title || !body) return;
+  if(state.kbEditing.id){
+    const k = state.knowledge.find(x=>x.id===state.kbEditing.id);
+    k.title = title; k.body = body;
+  }else{
+    state.knowledge.push({ id:'k_'+Date.now(), title, body });
+  }
+  await saveKnowledge();
+  state.kbEditing = null; render();
+}
+async function deleteKb(id){
+  if(!confirm('حذف هالقسم من الدليل؟')) return;
+  state.knowledge = state.knowledge.filter(x=>x.id!==id);
+  await saveKnowledge(); render();
+}
+
+// ---------- Computations ----------
+function salesFor(username){
+  return state.sales.filter(s => s.username === username).sort((a,b)=> b.date.localeCompare(a.date) || (b.createdAt - a.createdAt));
+}
+function totals(list){
+  return list.reduce((acc, s) => { acc.amount += Number(s.amount)||0; acc.commission += Number(s.commission)||0; acc.count += 1; return acc; }, {amount:0, commission:0, count:0});
+}
+function approvedOnly(list){ return list.filter(s=>s.status==='approved'); }
+function pendingOnly(list){ return list.filter(s=>s.status==='pending'); }
+
+function monthlyLeaderboard(){
+  const mk = currentMonthKey();
+  const approved = state.sales.filter(s=>s.status==='approved' && monthKeyOf(s.date)===mk);
+  const byUser = {};
+  approved.forEach(s=>{
+    if(!byUser[s.username]) byUser[s.username] = {username:s.username, name:s.employeeName, amount:0, commission:0};
+    byUser[s.username].amount += Number(s.amount)||0;
+    byUser[s.username].commission += Number(s.commission)||0;
+  });
+  return Object.values(byUser).sort((a,b)=> b.amount - a.amount);
+}
+
+// ---------- Render ----------
+function render(){
+  const app = document.getElementById('app');
+  if(state.loading){ app.innerHTML = `<div class="center-screen"><div class="brand" style="text-align:center"><div class="brand-mark">DOSS UNIVERSE</div><div class="brand-sub" style="margin-top:10px">جارِ التحميل...</div></div></div>`; return; }
+  if(state.view === 'login') app.innerHTML = renderLogin();
+  else if(state.view === 'signup') app.innerHTML = renderSignup();
+  else app.innerHTML = renderApp() + renderModal();
+  attachListeners();
+}
+
+function renderLogin(){
+  return `
+  <div class="center-screen">
+    <div class="auth-card">
+      <div class="auth-head"><div class="brand"><div class="brand-mark">DOSS UNIVERSE</div><div class="brand-sub">نظام العمولات</div></div></div>
+      <div class="auth-tabs"><button class="auth-tab active" type="button">تسجيل الدخول</button><button class="auth-tab" type="button" id="goSignup">حساب جديد</button></div>
+      ${state.error ? `<div class="err-box">${state.error}</div>` : ''}
+      <form id="loginForm">
+        <div class="field"><label>اسم المستخدم</label><input name="username" autocomplete="username" required></div>
+        <div class="field"><label>كلمة المرور</label><input name="password" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-gold" style="width:100%" type="submit">دخول</button>
+      </form>
+      <div class="hint">ما عندك حساب؟ اضغط "حساب جديد" فوق</div>
+    </div>
+  </div>`;
+}
+function renderSignup(){
+  return `
+  <div class="center-screen">
+    <div class="auth-card">
+      <div class="auth-head"><div class="brand"><div class="brand-mark">DOSS UNIVERSE</div><div class="brand-sub">نظام العمولات</div></div></div>
+      <div class="auth-tabs"><button class="auth-tab" type="button" id="goLogin">تسجيل الدخول</button><button class="auth-tab active" type="button">حساب جديد</button></div>
+      ${state.error ? `<div class="err-box">${state.error}</div>` : ''}
+      <div class="role-choice">
+        <button type="button" class="role-opt ${state.authRole==='employee'?'active':''}" id="roleEmployee">موظف مبيعات</button>
+        <button type="button" class="role-opt ${state.authRole==='admin'?'active':''}" id="roleAdmin">أدمن</button>
+      </div>
+      <form id="signupForm">
+        <div class="field"><label>الاسم الكامل</label><input name="name" required></div>
+        <div class="field"><label>اسم المستخدم</label><input name="username" required></div>
+        <div class="field"><label>كلمة المرور</label><input name="password" type="password" required></div>
+        ${state.authRole==='admin' ? `<div class="field"><label>كود الأدمن</label><input name="admincode" required></div>` : ''}
+        <button class="btn btn-gold" style="width:100%" type="submit">إنشاء الحساب</button>
+      </form>
+    </div>
+  </div>`;
+}
+
+function renderApp(){
+  const u = state.currentUser;
+  const isAdmin = u.role === 'admin';
+  return `
+  <div class="topbar">
+    <div class="brand"><span class="brand-mark" style="font-size:20px">DOSS UNIVERSE</span></div>
+    <div class="topbar-right">
+      <span>${u.name}</span>
+      <span class="role-badge">${isAdmin ? 'أدمن' : 'عمولة ' + u.rate + '%'}</span>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">تسجيل خروج</button>
+    </div>
+  </div>
+  <div class="tabnav">
+    <button class="tab-btn ${state.tab==='dashboard'?'active':''}" data-tab="dashboard">لوحة التحكم</button>
+    <button class="tab-btn ${state.tab==='knowledge'?'active':''}" data-tab="knowledge">الدليل التعليمي</button>
+  </div>
+  <div class="container">
+    ${state.tab==='knowledge' ? renderKnowledge() : (isAdmin ? renderAdminView() : renderEmployeeView())}
+  </div>`;
+}
+
+function renderEmployeeView(){
+  const u = state.currentUser;
+  const mySales = salesFor(u.username);
+  const approved = approvedOnly(mySales);
+  const pending = pendingOnly(mySales);
+  const t = totals(approved);
+  const lb = monthlyLeaderboard();
+  const myRank = lb.findIndex(x=>x.username===u.username) + 1;
+
+  return `
+  <div class="stat-row">
+    <div class="ticket"><div class="ticket-label">مبيعاتي المؤكدة</div><div class="ticket-value"><span class="num" dir="ltr">${fmt(t.amount)}</span> <small>د.أ</small></div></div>
+    <div class="ticket"><div class="ticket-label">عمولتي</div><div class="ticket-value"><span class="num" dir="ltr">${fmt(t.commission)}</span> <small>د.أ</small></div></div>
+    <div class="ticket"><div class="ticket-label">قيد المراجعة</div><div class="ticket-value"><span class="num" dir="ltr">${pending.length}</span></div></div>
+    <div class="ticket"><div class="ticket-label">ترتيبي الشهري</div><div class="ticket-value">${myRank>0 ? '<span class="num" dir="ltr">#'+myRank+'</span>' : '—'}</div></div>
+  </div>
+
+  <div class="section-title">تسجيل عملية بيع</div>
+  <div class="panel">
+    <form id="addSaleForm">
+      <div class="form-grid">
+        <div class="field"><label>اسم المنتج</label><input name="product" required></div>
+        <div class="field"><label>المبلغ (د.أ)</label><input name="amount" type="number" step="0.01" min="0" required></div>
+        <div class="field"><label>التاريخ</label><input name="date" type="date" value="${todayStr()}"></div>
+        <div class="field"><label>ملاحظة (اختياري)</label><input name="note"></div>
+      </div>
+      <div class="form-grid" style="margin-top:6px">
+        <div class="field">
+          <label>صورة الطلب / الفاتورة</label>
+          <div class="file-btn">
+            <label class="file-btn-label" id="orderPhotoLabel">📎 اختر صورة</label>
+            <input type="file" name="orderPhoto" accept="image/*" id="orderPhotoInput">
+          </div>
+        </div>
+        <div class="field">
+          <label>سكرين شات المحادثة</label>
+          <div class="file-btn">
+            <label class="file-btn-label" id="chatShotLabel">📎 اختر صورة</label>
+            <input type="file" name="chatShot" accept="image/*" id="chatShotInput">
+          </div>
+        </div>
+      </div>
+      <div style="font-size:12px; color:var(--text-dim); margin:-4px 0 14px">* لازم ترفق وحدة عالأقل من الصورتين قبل الإرسال</div>
+      <button class="btn btn-gold" type="submit">إرسال للمراجعة</button>
+    </form>
+  </div>
+
+  <div class="section-title">صدارة الشهر 🏆</div>
+  ${renderLeaderboard(lb, u.username)}
+
+  <div class="section-title">سجل مبيعاتي</div>
+  ${renderSalesTable(mySales, false, false)}
+  `;
+}
+
+function renderAdminView(){
+  const filter = state.adminFilter;
+  const filteredAll = filter==='all' ? state.sales : salesFor(filter);
+  const approved = approvedOnly(filteredAll);
+  const t = totals(approved);
+  const employees = Object.values(state.accounts).filter(a=>a.role==='employee');
+  const employeeOptions = employees.map(e=>`<option value="${e.username}">${e.name}</option>`).join('');
+  const pendingAll = state.sales.filter(s=>s.status==='pending').sort((a,b)=>a.createdAt-b.createdAt);
+  const lb = monthlyLeaderboard();
+
+  return `
+  <div class="stat-row">
+    <div class="ticket"><div class="ticket-label">إجمالي المبيعات المؤكدة</div><div class="ticket-value"><span class="num" dir="ltr">${fmt(t.amount)}</span> <small>د.أ</small></div></div>
+    <div class="ticket"><div class="ticket-label">إجمالي العمولات</div><div class="ticket-value"><span class="num" dir="ltr">${fmt(t.commission)}</span> <small>د.أ</small></div></div>
+    <div class="ticket"><div class="ticket-label">بانتظار المراجعة</div><div class="ticket-value"><span class="num" dir="ltr">${pendingAll.length}</span></div></div>
+    <div class="ticket"><div class="ticket-label">عدد الموظفين</div><div class="ticket-value"><span class="num" dir="ltr">${employees.length}</span></div></div>
+  </div>
+
+  ${pendingAll.length > 0 ? `
+  <div class="section-title">🕓 بانتظار المراجعة (${pendingAll.length})</div>
+  <div class="panel" style="padding:8px 22px 18px">
+    <table>
+      <thead><tr><th>الموظف</th><th>المنتج</th><th>المبلغ</th><th>التاريخ</th><th>الإثبات</th><th>الإجراء</th></tr></thead>
+      <tbody>
+        ${pendingAll.map(s=>`<tr>
+          <td>${s.employeeName}</td>
+          <td>${s.product}</td>
+          <td><span class="num" dir="ltr">${fmt(s.amount)}</span> د.أ</td>
+          <td><span class="num" dir="ltr">${s.date}</span></td>
+          <td><button class="btn-ghost btn-sm" onclick="openProof('${s.id}')">عرض الإثبات</button></td>
+          <td class="row-actions"><button class="btn-ok" onclick="approveSale('${s.id}')">تأكيد</button><button class="btn-danger" onclick="rejectSale('${s.id}')">رفض</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>` : ''}
+
+  <div class="section-title">صدارة الشهر 🏆</div>
+  ${renderLeaderboard(lb, null)}
+
+  <div class="section-title">الموظفين ونسبة العمولة</div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>النسبة %</th><th>مبيعاته المؤكدة</th><th>عمولته</th></tr></thead>
+      <tbody>
+        ${employees.length === 0 ? `<tr><td colspan="5" class="empty-row">ما في موظفين لسا</td></tr>` :
+          employees.map(e=>{ const et = totals(approvedOnly(salesFor(e.username)));
+            return `<tr>
+              <td>${e.name}</td><td>${e.username}</td>
+              <td><input class="rate-input" type="number" min="0" step="0.5" value="${e.rate}" onchange="updateRate('${e.username}', this.value)"></td>
+              <td><span class="num" dir="ltr">${fmt(et.amount)}</span> د.أ</td>
+              <td class="gold"><span class="num" dir="ltr">${fmt(et.commission)}</span> د.أ</td>
+            </tr>`;
+          }).join('')}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title">إضافة عملية بيع لموظف (تُؤكَّد تلقائياً)</div>
+  <div class="panel">
+    <form id="addSaleAdminForm">
+      <div class="form-grid">
+        <div class="field"><label>الموظف</label><select name="foruser" required>${employeeOptions || '<option value="">لا يوجد موظفين</option>'}</select></div>
+        <div class="field"><label>اسم المنتج</label><input name="product" required></div>
+        <div class="field"><label>المبلغ (د.أ)</label><input name="amount" type="number" step="0.01" min="0" required></div>
+        <div class="field"><label>التاريخ</label><input name="date" type="date" value="${todayStr()}"></div>
+        <div class="field"><label>ملاحظة (اختياري)</label><input name="note"></div>
+        <button class="btn btn-gold" type="submit">إضافة</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="section-title">سجل كل المبيعات</div>
+  <div class="panel" style="padding:14px 22px">
+    <div class="field" style="max-width:240px">
+      <label>عرض مبيعات</label>
+      <select id="adminFilterSelect">
+        <option value="all" ${filter==='all'?'selected':''}>كل الموظفين</option>
+        ${employees.map(e=>`<option value="${e.username}" ${filter===e.username?'selected':''}>${e.name}</option>`).join('')}
+      </select>
+    </div>
+  </div>
+  ${renderSalesTable(filteredAll, true, true)}
+  `;
+}
+
+function renderLeaderboard(lb, highlightUsername){
+  if(lb.length === 0){ return `<div class="panel"><div class="empty-row">لسا ما في مبيعات مؤكدة هالشهر</div></div>`; }
+  const medals = ['🥇','🥈','🥉'];
+  return `<div class="panel" style="padding:6px 22px">
+    ${lb.map((row,i)=>`<div class="lb-row">
+      <div class="lb-rank">${medals[i] || '#'+(i+1)}</div>
+      <div class="lb-name ${row.username===highlightUsername?'me':''}">${row.name}</div>
+      <div class="lb-amount"><span class="num" dir="ltr">${fmt(row.amount)}</span> د.أ</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function statusPill(s){
+  if(s.status==='approved') return `<span class="pill pill-approved">مؤكدة ✓</span>`;
+  if(s.status==='rejected') return `<span class="pill pill-rejected">مرفوضة${s.reviewNote? ' — '+s.reviewNote:''}</span>`;
+  return `<span class="pill pill-pending">قيد المراجعة</span>`;
+}
+
+function renderSalesTable(list, showEmployee, isAdmin){
+  if(list.length === 0){ return `<div class="panel"><div class="empty-row">لا يوجد عمليات بيع مسجلة بعد</div></div>`; }
+  return `<div class="panel" style="padding:8px 22px 18px">
+    <table>
+      <thead><tr>
+        ${showEmployee ? '<th>الموظف</th>' : ''}
+        <th>المنتج</th><th>المبلغ</th><th>النسبة</th><th>العمولة</th><th>التاريخ</th><th>الحالة</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${list.map(s => `<tr>
+          ${showEmployee ? `<td>${s.employeeName}</td>` : ''}
+          <td>${s.product}</td>
+          <td><span class="num" dir="ltr">${fmt(s.amount)}</span> د.أ</td>
+          <td><span class="pill">${s.rate}%</span></td>
+          <td class="gold"><span class="num" dir="ltr">${fmt(s.commission)}</span> د.أ</td>
+          <td><span class="num" dir="ltr">${s.date}</span></td>
+          <td>${statusPill(s)}</td>
+          <td class="row-actions">
+            ${s.proofTypes && s.proofTypes.length ? `<button class="btn-ghost btn-sm" onclick="openProof('${s.id}')">الإثبات</button>` : ''}
+            ${isAdmin ? `<button class="btn-danger" onclick="deleteSale('${s.id}')">حذف</button>` : ''}
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function renderModal(){
+  if(!state.modalProof) return '';
+  const images = state.proofCache[state.modalProof];
+  return `<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+      <div class="modal-head"><strong>الإثبات المرفق</strong><button class="btn-ghost btn-sm" id="closeModalBtn">إغلاق ✕</button></div>
+      ${images === undefined ? `<div class="empty-row">جارِ التحميل...</div>` :
+        images.length === 0 ? `<div class="empty-row">ما في صور مرفقة</div>` :
+        images.map(img => `<div><div class="modal-img-label">${img.type==='order' ? 'صورة الطلب/الفاتورة' : 'سكرين شات المحادثة'}</div><img class="modal-img" src="${img.dataUrl}"></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderKnowledge(){
+  const isAdmin = state.currentUser.role === 'admin';
+  let html = `<div class="section-title">الدليل التعليمي</div>`;
+  if(state.kbEditing){
+    html += `<div class="panel">
+      <form id="kbForm">
+        <div class="field"><label>عنوان القسم</label><input name="title" value="${(state.kbEditing.title||'').replace(/"/g,'&quot;')}" required></div>
+        <div class="field"><label>المحتوى</label><textarea name="body" rows="6" required>${state.kbEditing.body||''}</textarea></div>
+        <div style="display:flex; gap:8px"><button class="btn btn-gold" type="submit">حفظ</button><button class="btn btn-ghost" type="button" id="cancelKbBtn">إلغاء</button></div>
+      </form>
+    </div>`;
+  }
+  state.knowledge.forEach(k => {
+    html += `<div class="kb-card">
+      <div class="kb-title">${k.title}</div>
+      <div class="kb-body">${k.body}</div>
+      ${isAdmin ? `<div class="kb-actions"><button class="btn-ghost btn-sm" onclick="startEditKb('${k.id}')">تعديل</button><button class="btn-danger" onclick="deleteKb('${k.id}')">حذف</button></div>` : ''}
+    </div>`;
+  });
+  if(isAdmin && !state.kbEditing){
+    html += `<button class="btn btn-ghost" id="addKbBtn">+ إضافة قسم جديد</button>`;
+  }
+  return html;
+}
+
+// ---------- Listeners ----------
+function attachListeners(){
+  const goSignup = document.getElementById('goSignup'); if(goSignup) goSignup.onclick = () => { state.view='signup'; state.error=''; render(); };
+  const goLogin = document.getElementById('goLogin'); if(goLogin) goLogin.onclick = () => { state.view='login'; state.error=''; render(); };
+  const roleEmployee = document.getElementById('roleEmployee'); if(roleEmployee) roleEmployee.onclick = () => { state.authRole='employee'; render(); };
+  const roleAdmin = document.getElementById('roleAdmin'); if(roleAdmin) roleAdmin.onclick = () => { state.authRole='admin'; render(); };
+  const loginForm = document.getElementById('loginForm'); if(loginForm) loginForm.onsubmit = handleLogin;
+  const signupForm = document.getElementById('signupForm'); if(signupForm) signupForm.onsubmit = handleSignup;
+  const logoutBtn = document.getElementById('logoutBtn'); if(logoutBtn) logoutBtn.onclick = logout;
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+
+  const addSaleForm = document.getElementById('addSaleForm'); if(addSaleForm) addSaleForm.onsubmit = addSaleEmployee;
+  const addSaleAdminForm = document.getElementById('addSaleAdminForm'); if(addSaleAdminForm) addSaleAdminForm.onsubmit = addSaleAdmin;
+  const adminFilterSelect = document.getElementById('adminFilterSelect'); if(adminFilterSelect) adminFilterSelect.onchange = (e) => { state.adminFilter = e.target.value; render(); };
+
+  const orderInput = document.getElementById('orderPhotoInput');
+  if(orderInput) orderInput.onchange = () => {
+    const label = document.getElementById('orderPhotoLabel');
+    if(orderInput.files[0]){ label.textContent = '✅ ' + orderInput.files[0].name; label.classList.add('has-file'); }
+    else { label.textContent='📎 اختر صورة'; label.classList.remove('has-file'); }
+  };
+  const chatInput = document.getElementById('chatShotInput');
+  if(chatInput) chatInput.onchange = () => {
+    const label = document.getElementById('chatShotLabel');
+    if(chatInput.files[0]){ label.textContent = '✅ ' + chatInput.files[0].name; label.classList.add('has-file'); }
+    else { label.textContent='📎 اختر صورة'; label.classList.remove('has-file'); }
+  };
+
+  const closeModalBtn = document.getElementById('closeModalBtn'); if(closeModalBtn) closeModalBtn.onclick = closeModal;
+  const overlay = document.getElementById('modalOverlay');
+  if(overlay) overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeModal(); });
+
+  const addKbBtn = document.getElementById('addKbBtn'); if(addKbBtn) addKbBtn.onclick = startAddKb;
+  const cancelKbBtn = document.getElementById('cancelKbBtn'); if(cancelKbBtn) cancelKbBtn.onclick = cancelKbEdit;
+  const kbForm = document.getElementById('kbForm'); if(kbForm) kbForm.onsubmit = saveKb;
+}
+
+loadData();
+</script>
+</body>
+</html>
